@@ -3,297 +3,533 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>ระบบรายการยืมอุปกรณ์กีฬา</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f6fb;
-            margin: 0;
-            padding: 20px;
-            color: #222;
-        }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+    }
 
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            background: white;
-            padding: 24px;
-            border-radius: 14px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
 
-        h1 {
-            text-align: center;
-            font-size: 25px;
-            margin-bottom: 8px;
-        }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
 
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 25px;
-        }
+    h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      margin: 0;
+    }
 
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-        }
+    .subtitle {
+      color: #64748b;
+      margin-top: 7px;
+      font-size: 14px;
+    }
 
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 11px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-        }
+    .refresh-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
 
-        button:hover {
-            background: #1d4ed8;
-        }
+    .refresh-btn:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
-        #error {
-            display: none;
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 13px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            overflow-wrap: anywhere;
-        }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
 
-        #loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-        }
+    .summary-card {
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px #00000008;
+      min-width: 0;
+    }
 
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 8px;
-        }
+    .summary-card span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 550px;
-        }
+    .summary-card strong {
+      font-size: 25px;
+    }
 
-        th, td {
-            padding: 13px 10px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
-            font-size: 14px;
-        }
+    .table-card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px #00000008;
+      min-width: 0;
+    }
 
-        th {
-            background: #eff6ff;
-            color: #1e40af;
-        }
+    .table-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
 
-        tr:hover {
-            background: #f8fafc;
-        }
+    .table-heading h2 {
+      font-size: 18px;
+      margin: 0;
+    }
 
-        .status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            white-space: nowrap;
-        }
+    .table-count {
+      color: #64748b;
+      font-size: 13px;
+    }
 
-        .borrowed {
-            background: #fef3c7;
-            color: #92400e;
-        }
+    .table-wrapper {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
 
-        .returned {
-            background: #dcfce7;
-            color: #166534;
-        }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      text-align: left;
+    }
 
-        .empty {
-            text-align: center;
-            color: #888;
-            padding: 25px;
-        }
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      font-size: 14px;
+    }
 
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
 
-            .container {
-                padding: 15px;
-            }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
 
-            h1 {
-                font-size: 21px;
-            }
-        }
-    </style>
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .borrowed {
+      color: #b45309;
+      background: #fef3c7;
+    }
+
+    .returned {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .error-panel {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .error-panel strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .loading, .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 35px 15px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .summary {
+        gap: 8px;
+      }
+
+      .summary-card {
+        padding: 12px;
+      }
+
+      .summary-card strong {
+        font-size: 21px;
+      }
+
+      .summary-card span {
+        font-size: 11px;
+      }
+
+      .table-card {
+        padding: 12px;
+      }
+
+      .refresh-btn {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <main class="container">
 
-<div class="container">
+    <header class="header">
+      <div>
+        <h1>ระบบยืมอุปกรณ์กีฬา</h1>
+        <div class="subtitle">
+          รายการยืมและคืนอุปกรณ์ทั้งหมด
+        </div>
+      </div>
 
-    <h1>ระบบยืม-คืนอุปกรณ์กีฬา</h1>
-    <div class="subtitle">รายการยืมอุปกรณ์กีฬาทั้งหมด</div>
+      <button
+        class="refresh-btn"
+        id="refreshBtn"
+        onclick="loadBorrowData()">
+        ↻ โหลดข้อมูลใหม่
+      </button>
+    </header>
 
-    <div class="toolbar">
-        <div id="count">จำนวนรายการ: 0</div>
-        <button onclick="loadData()">รีเฟรชข้อมูล</button>
-    </div>
+    <!-- Error Panel -->
+    <section class="error-panel" id="errorPanel" role="alert">
+      <strong>⚠️ เกิดข้อผิดพลาด</strong>
+      <div id="errorMessage"></div>
+    </section>
 
-    <div id="error"></div>
+    <!-- Summary -->
+    <section class="summary">
+      <div class="summary-card">
+        <span>รายการทั้งหมด</span>
+        <strong id="totalCount">0</strong>
+      </div>
 
-    <div id="loading">กำลังโหลดข้อมูล...</div>
+      <div class="summary-card">
+        <span>กำลังยืม</span>
+        <strong id="borrowCount">0</strong>
+      </div>
 
-    <div class="table-wrapper">
+      <div class="summary-card">
+        <span>คืนแล้ว</span>
+        <strong id="returnedCount">0</strong>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="table-card">
+      <div class="table-heading">
+        <h2>📋 รายการยืมอุปกรณ์</h2>
+        <span class="table-count" id="tableCount">
+          กำลังโหลด...
+        </span>
+      </div>
+
+      <div class="table-wrapper">
         <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>อุปกรณ์</th>
-                    <th>ผู้ยืม</th>
-                    <th>สถานะ</th>
-                    <th>วันที่ยืม</th>
-                </tr>
-            </thead>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>อุปกรณ์</th>
+              <th>ผู้ยืม</th>
+              <th>สถานะ</th>
+              <th>วันที่ยืม</th>
+            </tr>
+          </thead>
 
-            <tbody id="borrow-list">
-            </tbody>
+          <tbody id="borrowTable">
+            <tr>
+              <td colspan="5" class="loading">
+                กำลังโหลดข้อมูล...
+              </td>
+            </tr>
+          </tbody>
         </table>
-    </div>
+      </div>
+    </section>
 
-</div>
+    <footer class="footer">
+      Borrow Management System
+    </footer>
 
-<script>
-    // Supabase Configuration
+  </main>
+
+  <script>
+    // =====================================
+    // SUPABASE CONFIGURATION
+    // =====================================
+
     const SUPABASE_URL =
-        "https://eczeznuovpoldzmecali.supabase.co";
+      "https://mbeqmcbumvajoyqpqokh.supabase.co";
 
     const SUPABASE_KEY =
-        "sb_publishable_PcVEObT6NieekZMiFMx6NQ_OYw9x2IE";
+      "ใส่_PUBLIC_ANON_KEY_หรือ_PUBLISHABLE_KEY_ตรงนี้";
 
-    // ดึงข้อมูลจากตาราง borrow
-    async function loadData() {
+    const TABLE_NAME = "borrow";
 
-        const loading = document.getElementById("loading");
-        const errorBox = document.getElementById("error");
-        const tableBody = document.getElementById("borrow-list");
-        const count = document.getElementById("count");
+    // =====================================
+    // LOAD DATA
+    // =====================================
 
-        loading.style.display = "block";
-        loading.textContent = "กำลังโหลดข้อมูล...";
-        errorBox.style.display = "none";
-        tableBody.innerHTML = "";
+    async function loadBorrowData() {
 
-        try {
+      const tableBody = document.getElementById("borrowTable");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const errorPanel = document.getElementById("errorPanel");
+      const errorMessage = document.getElementById("errorMessage");
 
-            const response = await fetch(
-                `${SUPABASE_URL}/rest/v1/borrow?select=id,item,borrower,status,created_at&order=id.desc`,
-                {
-                    method: "GET",
-                    headers: {
-                        "apikey": SUPABASE_KEY,
-                        "Authorization": `Bearer ${SUPABASE_KEY}`,
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "กำลังโหลด...";
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(
-                    errorData.message || errorData.details ||
-                    `HTTP Error ${response.status}`
-                );
-            }
+      errorPanel.style.display = "none";
 
-            const data = await response.json();
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="loading">
+            กำลังโหลดข้อมูล...
+          </td>
+        </tr>
+      `;
 
-            count.textContent = `จำนวนรายการ: ${data.length}`;
+      document.getElementById("tableCount").textContent =
+        "กำลังโหลด...";
 
-            if (data.length === 0) {
-                tableBody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="empty">
-                            ยังไม่มีรายการยืมอุปกรณ์
-                        </td>
-                    </tr>
-                `;
-            } else {
+      try {
 
-                data.forEach(row => {
-
-                    const tr = document.createElement("tr");
-
-                    const values = [
-                        row.id,
-                        row.item,
-                        row.borrower,
-                        row.status,
-                        row.created_at
-                            ? new Date(row.created_at).toLocaleString("th-TH")
-                            : "-"
-                    ];
-
-                    values.forEach((value, index) => {
-                        const td = document.createElement("td");
-
-                        if (index === 3) {
-                            const badge = document.createElement("span");
-                            badge.className = "status " +
-                                (value === "คืนแล้ว" ? "returned" : "borrowed");
-                            badge.textContent = value ?? "-";
-                            td.appendChild(badge);
-                        } else {
-                            td.textContent = value ?? "-";
-                        }
-
-                        tr.appendChild(td);
-                    });
-
-                    tableBody.appendChild(tr);
-                });
-            }
-
-            loading.style.display = "none";
-
-        } catch (err) {
-
-            loading.style.display = "none";
-            errorBox.style.display = "block";
-
-            errorBox.textContent =
-                "เกิดข้อผิดพลาด: " + err.message;
-
-            count.textContent = "โหลดข้อมูลไม่สำเร็จ";
-
-            console.error(err);
+        if (
+          !SUPABASE_KEY ||
+          SUPABASE_KEY.includes("ใส่_PUBLIC")
+        ) {
+          throw new Error(
+            "กรุณากำหนด SUPABASE_KEY ก่อนใช้งาน"
+          );
         }
+
+        const apiUrl =
+          `${SUPABASE_URL}/rest/v1/${TABLE_NAME}` +
+          "?select=id,item,borrower,status,created_at" +
+          "&order=created_at.desc";
+
+        const response = await fetch(apiUrl, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Accept": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+
+          throw new Error(
+            `HTTP ${response.status}: ${errorText}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("รูปแบบข้อมูลจาก API ไม่ถูกต้อง");
+        }
+
+        renderTable(data);
+        updateSummary(data);
+
+      } catch (error) {
+
+        console.error("Supabase Error:", error);
+
+        errorPanel.style.display = "block";
+        errorMessage.textContent = error.message;
+
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty">
+              ไม่สามารถโหลดข้อมูลได้
+            </td>
+          </tr>
+        `;
+
+        document.getElementById("tableCount").textContent =
+          "โหลดข้อมูลไม่สำเร็จ";
+
+      } finally {
+
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ โหลดข้อมูลใหม่";
+
+      }
     }
 
-    // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
-    loadData();
+    // =====================================
+    // RENDER TABLE
+    // =====================================
 
-</script>
+    function renderTable(data) {
+
+      const tableBody = document.getElementById("borrowTable");
+
+      if (data.length === 0) {
+
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty">
+              ยังไม่มีรายการยืมอุปกรณ์
+            </td>
+          </tr>
+        `;
+
+        document.getElementById("tableCount").textContent =
+          "0 รายการ";
+
+        return;
+      }
+
+      tableBody.innerHTML = data.map(row => {
+
+        const statusClass =
+          row.status === "คืนแล้ว"
+            ? "returned"
+            : "borrowed";
+
+        const date = row.created_at
+          ? new Date(row.created_at).toLocaleString("th-TH", {
+              dateStyle: "short",
+              timeStyle: "short"
+            })
+          : "-";
+
+        return `
+          <tr>
+            <td>${escapeHTML(row.id)}</td>
+            <td>${escapeHTML(row.item)}</td>
+            <td>${escapeHTML(row.borrower)}</td>
+            <td>
+              <span class="status ${statusClass}">
+                ${escapeHTML(row.status)}
+              </span>
+            </td>
+            <td>${escapeHTML(date)}</td>
+          </tr>
+        `;
+
+      }).join("");
+
+      document.getElementById("tableCount").textContent =
+        `${data.length} รายการ`;
+    }
+
+    // =====================================
+    // UPDATE SUMMARY
+    // =====================================
+
+    function updateSummary(data) {
+
+      const borrowed = data.filter(
+        row => row.status === "ยืมอยู่"
+      ).length;
+
+      const returned = data.filter(
+        row => row.status === "คืนแล้ว"
+      ).length;
+
+      document.getElementById("totalCount").textContent =
+        data.length;
+
+      document.getElementById("borrowCount").textContent =
+        borrowed;
+
+      document.getElementById("returnedCount").textContent =
+        returned;
+    }
+
+    // =====================================
+    // HTML ESCAPE (PREVENT HTML INJECTION)
+    // =====================================
+
+    function escapeHTML(value) {
+
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]
+      );
+    }
+
+    // =====================================
+    // INITIAL LOAD
+    // =====================================
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadBorrowData();
+    });
+
+  </script>
 
 </body>
 </html>
